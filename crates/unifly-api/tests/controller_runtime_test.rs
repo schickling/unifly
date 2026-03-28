@@ -37,6 +37,8 @@ fn base_config(
         websocket_enabled,
         polling_interval_secs: 1,
         totp_token: None,
+        profile_name: None,
+        no_session_cache: true,
     }
 }
 

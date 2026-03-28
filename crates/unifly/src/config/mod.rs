@@ -361,5 +361,7 @@ pub fn profile_to_controller_config(
         websocket_enabled: true,
         polling_interval_secs: 10,
         totp_token,
+        profile_name: None,
+        no_session_cache: false,
     })
 }

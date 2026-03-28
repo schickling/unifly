@@ -85,6 +85,10 @@ pub struct ControllerConfig {
     pub polling_interval_secs: u64,
     /// Optional TOTP token for MFA-enabled controllers.
     pub totp_token: Option<SecretString>,
+    /// Profile name used as session cache key. `None` disables caching.
+    pub profile_name: Option<String>,
+    /// When `true`, skip loading/saving session cache entirely.
+    pub no_session_cache: bool,
 }
 
 impl Default for ControllerConfig {
@@ -104,6 +108,8 @@ impl Default for ControllerConfig {
             websocket_enabled: true,
             polling_interval_secs: 10,
             totp_token: None,
+            profile_name: None,
+            no_session_cache: false,
         }
     }
 }

@@ -109,6 +109,8 @@ fn build_controller_direct(global: &GlobalOpts) -> Option<Controller> {
         websocket_enabled: true,
         polling_interval_secs: 10,
         totp_token: global.totp.as_ref().map(|t| secrecy::SecretString::from(t.clone())),
+        profile_name: global.profile.clone(),
+        no_session_cache: global.no_cache,
     };
 
     Some(Controller::new(controller_config))
