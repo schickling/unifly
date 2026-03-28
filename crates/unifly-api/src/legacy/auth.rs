@@ -21,7 +21,12 @@ impl LegacyClient {
     /// by platform:
     /// - UniFi OS: `POST /api/auth/login`
     /// - Standalone: `POST /api/login`
-    pub async fn login(&self, username: &str, password: &SecretString) -> Result<(), Error> {
+    pub async fn login(
+        &self,
+        username: &str,
+        password: &SecretString,
+        totp_token: Option<&str>,
+    ) -> Result<(), Error> {
         let login_path = self
             .platform()
             .login_path()
@@ -36,10 +41,16 @@ impl LegacyClient {
 
         debug!("logging in at {}", url);
 
-        let body = json!({
+        let mut body = json!({
             "username": username,
             "password": password.expose_secret(),
         });
+
+        if let Some(token) = totp_token {
+            body.as_object_mut()
+                .expect("body is an object")
+                .insert("ubic_2fa_token".into(), serde_json::Value::String(token.into()));
+        }
 
         let resp = self
             .http()
@@ -52,6 +63,12 @@ impl LegacyClient {
         let status = resp.status();
         if !status.is_success() {
             let body = resp.text().await.unwrap_or_default();
+
+            // HTTP 499 with MFA_AUTH_REQUIRED means 2FA is needed
+            if status.as_u16() == 499 && body.contains("MFA_AUTH_REQUIRED") {
+                return Err(Error::TwoFactorRequired);
+            }
+
             return Err(Error::Authentication {
                 message: format!("login failed (HTTP {status}): {body}"),
             });
